@@ -8,37 +8,40 @@ I'm looking for software engineering internships and math or theoretical CS rese
 
 ## What's on the site
 
-- **About:** education, coursework, awards, and skills.
-- **Projects:** hackathon and team projects, each with a short write-up and links to code, demos, or slides:
-  SecondChance, RateMyResume, Blocked In, an Online Casino Prototype, and a Networked Battleship Game.
-- **Experience:** leadership, tutoring, and teaching roles.
-- **Notes:** my handwritten lecture notes in group theory, complex analysis (in progress), analysis II, and topology.
-  Each course has a lecture index that links straight to the right page of the PDF.
-- **Resume:** a downloadable PDF.
+- **Hero:** a live WebGL figure that morphs between mathematical surfaces (torus, trefoil knot, Klein bottle, Möbius band, Re(z³), Riemann sphere), each with a small caption of its invariants. Drag to rotate, click to change shape.
+- **About:** education (with awards and cGPA), full coursework with course codes (current courses marked *now*), and skills.
+- **Projects:** a bento grid of hackathon and team projects (SecondChance, RateMyResume, Blocked In, Networked Battleship, Online Casino Prototype, Notes Studio), each with a hand-drawn SVG illustration and links to code, demos, or slides.
+- **Experience:** a timeline that draws itself as you scroll.
+- **Notes library:** my handwritten lecture notes in group theory, complex analysis, analysis II, and topology, shown as 3D books on a shelf. Every lecture links straight to its page in the PDF, and a search box searches all of them at once.
+- **Outside the classroom** (`outside.html`): crochet, guitar, teaching, and the gym, plus a "Made by hand" section (a tapestry-crochet pūkeko and a hand-painted album-tribute pot), with its own WebGL figure: a ball of yarn, my Jackson Rhoads (traced from a JS32 plan drawing: 24 frets at true equal-temperament spacing, shark-fin inlays, and strings that vibrate), an open book, and a dumbbell.
+- **Quick search:** press `Ctrl K` (or `⌘ K`) anywhere to jump to a section, link, PDF, or lecture.
 
 ## How it's built
 
-The site is a small static page with no build step and no framework.
+A static site with no build step and no framework.
 
-- **HTML, CSS, and a little JavaScript.** Everything is in `index.html`, `style.css`, and `script.js`.
-- **Light and dark themes.** The site follows the visitor's system setting, and the toggle in the header overrides it (the choice is remembered in the browser).
-- **A four-color palette** defined as CSS variables at the top of `style.css`. Changing those four lines re-themes the whole site. With the current palette, text contrast meets the WCAG AA threshold in both modes.
-- **Responsive and accessible.** It works on phones, has a skip-to-content link, visible focus outlines, respects reduced-motion settings, and has a clean print layout.
-- **KaTeX** (loaded from a CDN) typesets the math in the lecture titles.
-- **Hosted on GitHub Pages**, served from the `main` branch.
+- **`index.html` / `outside.html`:** content.
+- **`style.css`:** the whole design. A four-colour palette at the top re-themes the site (light by default, dark via the header toggle, remembered per visitor). Fonts are Fraunces (headings; accent words are set apart by colour, not italics), Inter (body), and JetBrains Mono, from Google Fonts. Headings use balanced line-wrapping so no word is left on its own line.
+- **`script.js`:** theme switching (with a circular view transition), the nav highlight, scroll reveals and counters, tilting cards, the notes shelf and search, copy-to-clipboard, and the command palette.
+- **`surface.js`:** a small hand-written WebGL renderer. Each point has a fixed (u, v); the vertex shader maps it onto a parametric surface, so morphing between shapes is just mixing two evaluations. Objects that aren't neat formulas (the guitar, book, and dumbbell) are generated as point clouds in JavaScript and uploaded as extra attributes. The shapes and captions for each page are listed in the `data-surface` attribute on the hero figure.
+- **KaTeX** (CDN) typesets the math in lecture titles.
+- **Accessible and responsive:** works on phones, keyboard-navigable (the shelf is a proper tab list), visible focus styles, `prefers-reduced-motion` turns off all animation (the figure renders as a still), there's a no-WebGL fallback, and the print stylesheet shows every lecture.
+- **Hosted on GitHub Pages**, served from `main`.
 
 ## Repository layout
 
 ```
 .
-├── index.html        # all page content
-├── style.css         # theme and layout
-├── script.js         # theme toggle, active nav link, math rendering
+├── index.html        # main page
+├── outside.html      # hobbies and interests outside class
+├── style.css         # design system and layout
+├── script.js         # interactions
+├── surface.js        # WebGL surface renderer for the hero figures
 ├── files/
 │   ├── resume.pdf
 │   ├── slides.pdf    # slides for the casino project
 │   └── notes/        # lecture-note PDFs
-├── images/           # social preview image (og.png) and project screenshots
+├── images/           # social preview, favicon variants, and optional photos
 ├── .nojekyll         # tells GitHub Pages to serve files as they are
 └── README.md
 ```
@@ -57,6 +60,16 @@ On Windows, use `py -m http.server 8000` if `python` isn't recognized. Then open
 
 Pushing to `main` publishes the site. In the repository's **Settings → Pages**, the source is set to **Deploy from a branch**, using `main` and the `/ (root)` folder.
 
+## Adding photos
+
+The HTML contains commented image tags, so empty photo slots don't show up:
+
+- **Portrait:** in the About section of `index.html`, uncomment the `portrait` image (save it as `images/profile.jpg`). It appears at the top of the education card.
+- **Project screenshot:** inside the Notes Studio card there's a commented `card-photo` tag that replaces the illustration. The same tag works inside any project's `project-art` box.
+- **Hobby gallery:** near the bottom of `outside.html`. The whole gallery section stays hidden until at least one photo is uncommented (for example `images/hobbies/crochet.jpg`).
+
+Use descriptive alt text, and keep only photos you are comfortable publishing.
+
 ## Maintaining the notes
 
 The notes are handwritten in OneNote and published as PDFs, with a bookmark outline in each file and a matching lecture index on the site. The workflow is:
@@ -67,7 +80,7 @@ The notes are handwritten in OneNote and published as PDFs, with a bookmark outl
 3. Add the chapter bookmarks with a small `pdfmark` file, one line per lecture:
    `[ /Title (Day 1: Topic) /Page 1 /View [/Fit] /OUT pdfmark`
    and run `gs -sDEVICE=pdfwrite -dNOPAUSE -dBATCH "-sOutputFile=notes.pdf" "small.pdf" "bookmarks.txt"`.
-4. Put the PDF in `files/notes/` and update that course's lecture index in `index.html`. Links use `file.pdf#page=N`.
+4. Put the PDF in `files/notes/` and update that course's `<ul class="lecture-list">` in `index.html`, one `<li><a href="files/notes/X.pdf#page=N">Day N: Title</a> (p. N)</li>` per lecture (the format Notes Studio generates). The lecture counts, the shelf, search, and the hero stat all update from these lists automatically.
 
 Whenever I re-export a course, the page numbers can shift, so the bookmarks and the lecture index need to be regenerated together.
 
